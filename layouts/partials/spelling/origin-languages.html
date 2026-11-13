@@ -1,0 +1,20 @@
+{{ $catalog := dict }}
+{{ $source := hugo.Data.spelling_origin_languages }}
+{{ if ne $source nil }}
+  {{ if not (reflect.IsMap $source) }}
+    {{ errorf "Spelling origin language catalog must be a map" }}
+  {{ else }}
+    {{ range $id, $entry := $source }}
+      {{ if or (eq (len (findRE `^[a-z][a-z0-9-]*$` $id)) 0) (not (reflect.IsMap $entry)) }}
+        {{ errorf "Invalid spelling origin language catalog entry %q" $id }}
+      {{ else if ne (printf "%T" $entry.text) "string" }}
+        {{ errorf "Spelling origin language %q: text must be a nonempty string" $id }}
+      {{ else if not (strings.TrimSpace $entry.text) }}
+        {{ errorf "Spelling origin language %q: text must be a nonempty string" $id }}
+      {{ else }}
+        {{ $catalog = merge $catalog (dict $id $entry.text) }}
+      {{ end }}
+    {{ end }}
+  {{ end }}
+{{ end }}
+{{ return $catalog }}

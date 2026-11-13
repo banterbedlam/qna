@@ -1,0 +1,172 @@
+.spelling-page {
+  min-width: 0;
+}
+
+.spelling .intro__copy p + p {
+  margin-top: 1rem;
+}
+
+.spelling__content {
+  display: grid;
+  gap: 1rem;
+  width: min(100% - 2rem, 980px);
+  margin: 0 auto;
+  padding: 1.25rem 0 3rem;
+}
+
+.spelling__panel {
+  min-width: 0;
+  scroll-margin-top: 6rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--paper);
+  padding: clamp(1rem, 4vw, 2rem);
+}
+
+.spelling__panel h2 {
+  margin-top: 0;
+}
+
+.spelling__instructions summary {
+  min-height: 44px;
+  cursor: pointer;
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+
+.spelling__announcement:empty {
+  display: none;
+}
+
+.spelling__mode {
+  margin: 0;
+}
+
+.spelling__panel button {
+  margin: 0.35rem 0.35rem 0.35rem 0;
+  min-height: 44px;
+}
+
+.spelling__panel button:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.spelling progress {
+  width: 100%;
+  height: 1rem;
+  margin-top: 1rem;
+  accent-color: var(--accent);
+}
+
+.spelling__timer,
+.spelling__total {
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+}
+
+.spelling__target {
+  margin: 1rem 0;
+  overflow-wrap: anywhere;
+  font-size: clamp(1.6rem, 5vw, 2.5rem);
+  font-weight: 800;
+}
+
+.spelling__clues {
+  border-top: 1px solid var(--line);
+  margin-top: 1rem;
+  padding-top: 0.5rem;
+}
+
+.spelling__clues h3 {
+  margin: 0.5rem 0;
+}
+
+.spelling__clue {
+  margin-bottom: 0.75rem;
+}
+
+.spelling__transcript,
+.spelling__audio-status {
+  overflow-wrap: anywhere;
+}
+
+.spelling[data-spelling-role="teacher"] .spelling__teacher:not(:empty) {
+  border-top: 1px solid var(--answer-line);
+  background: var(--answer);
+  padding: 0.75rem 1rem;
+  margin-top: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.spelling__teacher > :first-child {
+  margin-top: 0;
+}
+
+.spelling__teacher > :last-child {
+  margin-bottom: 0;
+}
+
+.spelling__results {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 1rem;
+  table-layout: fixed;
+}
+
+.spelling__results caption {
+  text-align: left;
+  font-weight: 800;
+  margin-bottom: 0.5rem;
+}
+
+.spelling__results th,
+.spelling__results td {
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  padding: 0.65rem 0.25rem;
+  overflow-wrap: anywhere;
+}
+
+.spelling__results th:first-child {
+  width: 25%;
+}
+
+.spelling__results th:last-child {
+  width: 30%;
+}
+
+.spelling__panel .primary-button {
+  max-width: 22rem;
+}
+
+.spelling__panel .primary-button:disabled {
+  background: var(--soft-strong);
+  color: var(--ink);
+  cursor: not-allowed;
+}
+
+.spelling__mode {
+  border-left: 3px solid var(--accent);
+  background: var(--soft);
+  padding: 0.75rem 1rem;
+}
+
+.spelling[data-spelling-role="teacher"] .spelling__mode {
+  border-color: var(--answer-line);
+  background: var(--answer);
+}
+
+.spelling__words {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: 0.6rem 1.25rem;
+  padding-left: 1.5rem;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 620px) {
+  .spelling__content {
+    width: min(100% - 1rem, 980px);
+  }
+}

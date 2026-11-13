@@ -1,0 +1,35 @@
+{{ define "main" }}
+  {{ $isRootExercises := eq .File.Path "exercises/_index.md" }}
+  {{ if $isRootExercises }}
+    {{ $groups := sort (sort .Sections "File.Path") "Weight" }}
+    {{ $questionCount := len (where site.RegularPages "Section" "exercises") }}
+    <section class="intro" aria-labelledby="page-title">
+      <div class="intro__inner">
+        <p class="eyebrow">Exercise Groups</p>
+        <h1 id="page-title">{{ .Title }}</h1>
+        <div class="intro__copy">{{ .Content }}</div>
+        <div class="count-pill" aria-label="{{ len $groups }} exercise groups and {{ $questionCount }} questions">{{ len $groups }} {{ cond (eq (len $groups) 1) "group" "groups" }} · {{ $questionCount }} {{ cond (eq $questionCount 1) "question" "questions" }}</div>
+      </div>
+    </section>
+    <section class="group-list" aria-label="Exercise groups">
+      {{ range $groups }}
+        {{ partial "exercise-group-card.html" . }}
+      {{ end }}
+    </section>
+  {{ else }}
+  {{ $sorted := sort (sort .RegularPages "File.Path") "Weight" }}
+  <section class="intro" aria-labelledby="page-title">
+    <div class="intro__inner">
+      <p class="eyebrow">Exercise Group</p>
+      <h1 id="page-title">{{ .Title }}</h1>
+      <p class="intro__copy">{{ with .Description }}{{ . }}{{ else }}{{ with .Params.summary }}{{ . }}{{ else }}{{ .Plain }}{{ end }}{{ end }}</p>
+      <div class="count-pill" aria-label="{{ len $sorted }} exercises">{{ len $sorted }} {{ cond (eq (len $sorted) 1) "question" "questions" }}</div>
+    </div>
+  </section>
+  <section class="exercise-list" aria-label="Math exercises">
+    {{ range $index, $page := $sorted }}
+      {{ partial "exercise-card.html" (dict "page" $page "number" (add $index 1)) }}
+    {{ end }}
+  </section>
+  {{ end }}
+{{ end }}

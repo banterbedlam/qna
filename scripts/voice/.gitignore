@@ -1,0 +1,9 @@
+.venv/
+venv/
+models/
+.cache/
+cache/
+tmp/
+temp/
+__pycache__/
+environment.txt

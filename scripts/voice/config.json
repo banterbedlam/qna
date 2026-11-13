@@ -1,0 +1,34 @@
+{
+  "voice": {
+    "id": "en_GB-cori-high",
+    "model_dir": "scripts/voice/models",
+    "model_card_url": "https://huggingface.co/rhasspy/piper-voices/raw/main/en/en_GB/cori/high/MODEL_CARD",
+    "dataset_license_url": "https://librivox.org/pages/public-domain/",
+    "dataset_license": "public domain",
+    "expected_model_sha256": null,
+    "expected_config_sha256": null
+  },
+  "paths": {
+    "content": "content/spelling",
+    "output": "static/audio/spelling",
+    "manifest": "data/spelling_audio.json"
+  },
+  "synthesis": {
+    "speaker_id": null,
+    "length_scale": 1.0,
+    "noise_scale": 0.667,
+    "noise_w_scale": 0.8,
+    "normalize_audio": true,
+    "volume": 1.0
+  },
+  "encoder": {
+    "codec": "libmp3lame",
+    "bitrate_kbps": 64,
+    "channels": 1
+  },
+  "runtime": {
+    "piper_version": "1.8.0",
+    "ffmpeg": "ffmpeg",
+    "ffprobe": "ffprobe"
+  }
+}

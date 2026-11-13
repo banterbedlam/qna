@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="{{ site.Language.Locale | default "en" }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="{{ site.Params.description }}">
+    <title>{{ if .IsHome }}{{ site.Title }}{{ else }}{{ .Title }} | {{ site.Title }}{{ end }}</title>
+    {{ $styles := resources.Get "css/main.css" | minify | fingerprint }}
+    <link rel="stylesheet" href="{{ $styles.RelPermalink }}" integrity="{{ $styles.Data.Integrity }}">
+    {{ if eq .Section "spelling" }}
+      {{ $spellingStyles := resources.Get "css/spelling.css" | minify | fingerprint }}
+      <link rel="stylesheet" href="{{ $spellingStyles.RelPermalink }}" integrity="{{ $spellingStyles.Data.Integrity }}">
+    {{ end }}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css" crossorigin="anonymous">
+    {{ partial "auth-comment.html" . }}
+  </head>
+  <body{{ if eq .Section "spelling" }} class="spelling-page"{{ end }}>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="site-header__inner">
+        <a class="brand" href="{{ site.Home.RelPermalink }}" aria-label="{{ site.Title }} home">
+          <span class="brand__mark" aria-hidden="true">+</span>
+          <span>{{ site.Title }}</span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="{{ (site.GetPage "/exercises").RelPermalink }}"{{ if eq .Section "exercises" }} aria-current="page"{{ end }}>Math</a>
+          <a href="{{ (site.GetPage "/spelling").RelPermalink }}"{{ if eq .Section "spelling" }} aria-current="page"{{ end }}>Spelling</a>
+        </nav>
+        <button class="logout-button" type="button" data-logout hidden>Logout</button>
+      </div>
+    </header>
+    <main id="main">
+      {{ block "main" . }}{{ end }}
+    </main>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js" crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+    {{ $auth := resources.Get "js/auth.js" | minify | fingerprint }}
+    {{ $tabs := resources.Get "js/answer-tabs.js" | minify | fingerprint }}
+    <script defer src="{{ $auth.RelPermalink }}" integrity="{{ $auth.Data.Integrity }}"></script>
+    <script defer src="{{ $tabs.RelPermalink }}" integrity="{{ $tabs.Data.Integrity }}"></script>
+    {{ if eq .Section "spelling" }}
+      {{ $spelling := resources.Get "js/spelling.js" | minify | fingerprint }}
+      <script defer src="{{ $spelling.RelPermalink }}" integrity="{{ $spelling.Data.Integrity }}"></script>
+    {{ end }}
+  </body>
+</html>

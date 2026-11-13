@@ -1,0 +1,16 @@
+{{ $page := .page }}
+{{ $number := .number }}
+{{ $showGroupLink := .showGroupLink }}
+<article class="exercise-card" aria-labelledby="exercise-{{ $number }}-title">
+  <div class="exercise-card__header">
+    <span class="exercise-number">Question {{ $number }}</span>
+    <h2 id="exercise-{{ $number }}-title">{{ $page.Title }}</h2>
+    {{ if and $showGroupLink $page.Parent }}
+      <a class="text-link" href="{{ $page.Parent.RelPermalink }}">Back to {{ $page.Parent.Title }}</a>
+    {{ end }}
+  </div>
+  <div class="question-content">
+    {{ $page.Content }}
+  </div>
+  {{ partial "answer-section.html" (dict "page" $page "number" $number) }}
+</article>

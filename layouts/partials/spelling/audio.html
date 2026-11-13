@@ -1,0 +1,26 @@
+{{ $audio := dict "available" false }}
+{{ $manifest := hugo.Data.spelling_audio }}
+{{ if reflect.IsMap $manifest }}
+  {{ if and (eq (jsonify $manifest.schema_version) "1") (reflect.IsMap $manifest.clips) }}
+    {{ $wordClips := index $manifest.clips .wordID }}
+    {{ if reflect.IsMap $wordClips }}
+      {{ $clip := index $wordClips .key }}
+      {{ if reflect.IsMap $clip }}
+        {{ $path := printf "audio/spelling/%s/%s.mp3" .wordID .key }}
+        {{ $source := replaceRE `[\t\r\n ]+` " " (strings.TrimSpace .text) }}
+        {{ $valid := and (eq $clip.status "success") (eq $clip.url $path) (eq $clip.source_text $source) (in (slice "generated" "manual") $clip.provenance) }}
+        {{ $valid = and $valid (eq (printf "%T" $clip.fingerprint) "string") (eq (printf "%T" $clip.output_sha256) "string") }}
+        {{ if $valid }}
+          {{ $valid = and (gt (len (findRE `^[a-f0-9]{64}$` $clip.fingerprint)) 0) (gt (len (findRE `^[a-f0-9]{64}$` $clip.output_sha256)) 0) }}
+        {{ end }}
+        {{ if and $valid (fileExists (printf "static/%s" $path)) }}
+          {{ $checksum := crypto.SHA256 (os.ReadFile (printf "static/%s" $path)) }}
+          {{ if eq $checksum $clip.output_sha256 }}
+            {{ $audio = dict "available" true "url" (relURL $path) "provenance" $clip.provenance }}
+          {{ end }}
+        {{ end }}
+      {{ end }}
+    {{ end }}
+  {{ end }}
+{{ end }}
+{{ return $audio }}

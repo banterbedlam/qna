@@ -1,0 +1,24 @@
+baseURL = 'https://example.org/'
+locale = 'en-us'
+title = 'Math Practice'
+disableKinds = ['taxonomy', 'term']
+
+[outputFormats.SpellingWords]
+  mediaType = 'application/json'
+  baseName = 'words'
+  isPlainText = true
+  notAlternative = true
+
+[markup]
+  [markup.goldmark]
+    [markup.goldmark.renderer]
+      unsafe = false
+    [markup.goldmark.extensions]
+      [markup.goldmark.extensions.passthrough]
+        enable = true
+        [markup.goldmark.extensions.passthrough.delimiters]
+          block = [['$$', '$$'], ['\[', '\]']]
+          inline = [['\(', '\)']]
+
+[params]
+  description = 'Friendly math word problems for practice and teacher review.'

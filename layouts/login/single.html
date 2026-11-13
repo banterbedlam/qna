@@ -1,0 +1,28 @@
+{{ define "main" }}
+  <section class="login-page" aria-labelledby="login-title">
+    <div class="login-panel">
+      <p class="eyebrow">Teacher Area</p>
+      <h1 id="login-title">Teacher login</h1>
+      <div class="already-logged-in" data-already-logged-in hidden>
+        <p>You are already logged in.</p>
+        <a class="text-link" href="{{ "/exercises/" | relURL }}">Back to exercises</a>
+      </div>
+      <form class="login-form" data-login-form>
+        <div class="field">
+          <label for="username">Username</label>
+          <input id="username" name="username" type="text" autocomplete="username" required>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="password-row">
+            <input id="password" name="password" type="password" autocomplete="current-password" required>
+            <button class="secondary-button" type="button" data-toggle-password aria-controls="password" aria-pressed="false">Show</button>
+          </div>
+        </div>
+        <p class="form-error" data-login-error role="alert" hidden>That username or password is not correct.</p>
+        <button class="primary-button" type="submit">Log in</button>
+      </form>
+      <a class="text-link" href="{{ "/exercises/" | relURL }}">Back to exercises</a>
+    </div>
+  </section>
+{{ end }}

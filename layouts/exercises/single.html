@@ -1,0 +1,5 @@
+{{ define "main" }}
+  <section class="exercise-list exercise-list--single" aria-label="Math exercise">
+    {{ partial "exercise-card.html" (dict "page" . "number" .Weight "showGroupLink" true) }}
+  </section>
+{{ end }}

@@ -1,0 +1,19 @@
+{{- $allWords := partialCached "spelling/vocabulary.html" site site.Language.Lang -}}
+{{- $words := where $allWords "part_id" .Params.part_id -}}
+{{- $dataset := dict "schema_version" 1 "part" (dict "id" .Params.part_id "title" .Title) "words" $words -}}
+{{- with hugo.Data.spelling_audio -}}
+  {{- if reflect.IsMap . -}}
+    {{- with .voice -}}
+      {{- if reflect.IsMap . -}}
+        {{- $voice := dict -}}
+        {{- $metadata := . -}}
+        {{- range slice "model_id" "model_sha256" "model_config_sha256" "piper_version" "settings_fingerprint" -}}
+          {{- $value := index $metadata . -}}
+          {{- if eq (printf "%T" $value) "string" -}}{{- $voice = merge $voice (dict . $value) -}}{{- end -}}
+        {{- end -}}
+        {{- $dataset = merge $dataset (dict "voice" $voice) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $dataset | jsonify | safeJS -}}

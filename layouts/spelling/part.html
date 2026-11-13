@@ -1,0 +1,32 @@
+{{ define "main" }}
+  {{ $wordsOutput := .OutputFormats.Get "SpellingWords" }}
+  <div class="spelling" data-spelling-part data-words-url="{{ $wordsOutput.RelPermalink }}" data-part-id="{{ .Params.part_id }}">
+    <section class="intro" aria-labelledby="page-title">
+      <div class="intro__inner">
+        <p class="eyebrow">Spelling Bee</p>
+        <h1 id="page-title">{{ .Title }}</h1>
+        <p class="intro__copy">{{ .Description }}</p>
+        <a class="text-link" href="{{ .Parent.RelPermalink }}">All spelling parts</a>
+      </div>
+    </section>
+    <div class="spelling__content">
+      <details class="spelling__panel spelling__instructions" data-spelling-instructions open>
+        <summary id="practice-instructions">How to practice</summary>
+        {{ .Content }}
+        <a class="text-link" href="{{ (site.GetPage "/login").RelPermalink }}">Teacher login</a>
+      </details>
+      <p class="spelling__mode" data-spelling-role aria-live="polite">Student view: words and clue text stay hidden during questions.</p>
+      <p class="spelling__announcement" data-spelling-announcement role="status"></p>
+      <div data-spelling-stage>
+        <section class="spelling__panel" aria-labelledby="word-bank-title" data-spelling-preview>
+          <button class="primary-button" type="button" data-spelling-start disabled aria-describedby="spelling-availability">Start Quiz</button>
+          <p id="spelling-availability" role="status">Loading the word bank…</p>
+          <button class="secondary-button" type="button" data-spelling-retry hidden>Retry loading words</button>
+          <h2 id="word-bank-title">Words in this part</h2>
+          <ul class="spelling__words" data-spelling-word-list></ul>
+          <noscript><p>Enable JavaScript to load and shuffle this part's word bank and run the timed quiz.</p></noscript>
+        </section>
+      </div>
+    </div>
+  </div>
+{{ end }}

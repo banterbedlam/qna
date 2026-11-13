@@ -1,0 +1,40 @@
+# Hugo build output and caches
+/public/
+/resources/_gen/
+/.hugo_build.lock
+/.hugo_cache/
+/.cache/hugo/
+/hugo_stats.json
+
+# Keep the spelling audio directory, but exclude generated audio and subfolders.
+/static/audio/spelling/*
+!/static/audio/spelling/.gitkeep
+
+# Local voice tooling
+/scripts/voice/.venv/
+/scripts/voice/venv/
+/scripts/voice/models/
+/scripts/voice/.cache/
+/scripts/voice/cache/
+/scripts/voice/tmp/
+/scripts/voice/temp/
+/scripts/voice/*.onnx
+/scripts/voice/*.onnx.json
+/static/audio/spelling/**/.voice-*/
+/data/.voice-*.json
+__pycache__/
+*.py[cod]
+
+# Local credentials and agent configuration
+/.aws/
+/.codex/
+.env
+.env.*
+!.env.example
+
+# Editor and operating-system temporary files
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db

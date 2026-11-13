@@ -1,0 +1,196 @@
+{{ $words := slice }}
+{{ $seen := dict }}
+{{ $parts := dict }}
+{{ $originLanguages := partialCached "spelling/origin-languages.html" site }}
+{{ range where site.Pages "Params.spelling_part" true }}
+  {{ $partID := .Params.part_id }}
+  {{ if ne (printf "%T" $partID) "string" }}
+    {{ errorf "Spelling part %s: part_id must be a string" .File.Path }}
+  {{ else if eq (len (findRE `^part-[0-9]{2,}$` $partID)) 0 }}
+    {{ errorf "Spelling part %s: invalid part_id %q" .File.Path $partID }}
+  {{ else if isset $parts $partID }}
+    {{ errorf "Spelling part %s: duplicate part_id %q" .File.Path $partID }}
+  {{ else }}
+    {{ $parts = merge $parts (dict $partID .File.Path) }}
+  {{ end }}
+{{ end }}
+{{ range site.RegularPages }}
+  {{ if not (or (eq .Type "spelling-word") (eq .Section "spelling")) }}{{ continue }}{{ end }}
+  {{ if ne .Type "spelling-word" }}
+    {{ errorf "Spelling word %s: type must be spelling-word" .File.Path }}
+    {{ continue }}
+  {{ end }}
+  {{ $source := os.ReadFile .File.Filename }}
+  {{ $frontmatter := findRESubmatch `(?s)^---\r?\n(.*?)\r?\n---(?:\r?\n|$)` $source 1 }}
+  {{ if not $frontmatter }}
+    {{ errorf "Spelling word %s: YAML frontmatter is required" .File.Path }}
+    {{ continue }}
+  {{ end }}
+  {{ $params := transform.Unmarshal (dict "format" "yaml") (index (index $frontmatter 0) 1) }}
+  {{ if not (reflect.IsMap $params) }}
+    {{ errorf "Spelling word %s: YAML frontmatter must be a map" .File.Path }}
+    {{ continue }}
+  {{ end }}
+  {{ $filename := .File.Path }}
+  {{ $valid := true }}
+  {{ range slice "id" "title" "word" }}
+    {{ $value := index $params . }}
+    {{ if ne (printf "%T" $value) "string" }}
+      {{ errorf "Spelling word %s: %s must be a nonempty string" $filename . }}
+      {{ $valid = false }}
+    {{ else if not (strings.TrimSpace $value) }}
+      {{ errorf "Spelling word %s: %s must be a nonempty string" $filename . }}
+      {{ $valid = false }}
+    {{ end }}
+  {{ end }}
+  {{ if not $valid }}{{ continue }}{{ end }}
+  {{ $id := $params.id }}
+  {{ if eq (len (findRE `^sb-[0-9]{4,}$` $id)) 0 }}
+    {{ errorf "Spelling word %s: invalid id %q" $filename $id }}
+    {{ continue }}
+  {{ end }}
+  {{ if isset $seen $id }}
+    {{ errorf "Spelling word %s: duplicate id %q (also in %s)" $filename $id (index $seen $id) }}
+    {{ continue }}
+  {{ end }}
+  {{ $seen = merge $seen (dict $id $filename) }}
+  {{ $ancestors := where .Ancestors "Params.spelling_part" true }}
+  {{ if ne (len $ancestors) 1 }}
+    {{ errorf "Spelling word %s: must belong to exactly one spelling part" $filename }}
+    {{ continue }}
+  {{ end }}
+  {{ $part := index $ancestors 0 }}
+  {{ $word := strings.TrimSpace $params.word }}
+  {{ $spoken := $word }}
+  {{ if isset $params "pronunciation_text" }}
+    {{ if ne (printf "%T" $params.pronunciation_text) "string" }}
+      {{ errorf "Spelling word %s: pronunciation_text must be a nonempty string" $filename }}
+    {{ else if not (strings.TrimSpace $params.pronunciation_text) }}
+      {{ errorf "Spelling word %s: pronunciation_text must be a nonempty string" $filename }}
+    {{ else }}
+      {{ $spoken = $params.pronunciation_text }}
+    {{ end }}
+  {{ end }}
+  {{ $record := dict "id" $id "part_id" $part.Params.part_id "word" $word "audio" (partial "spelling/audio.html" (dict "wordID" $id "key" "word" "text" $spoken)) }}
+  {{ if isset $params "difficulty" }}
+    {{ if not (in (slice "int" "int64" "uint" "uint64" "float64") (printf "%T" $params.difficulty)) }}
+      {{ errorf "Spelling word %s: difficulty must be an integer from 1 to 3; got %T" $filename $params.difficulty }}
+    {{ else if not (in (slice "1" "2" "3") (printf "%v" $params.difficulty)) }}
+      {{ errorf "Spelling word %s: difficulty must be an integer from 1 to 3" $filename }}
+    {{ else }}
+      {{ $record = merge $record (dict "difficulty" $params.difficulty) }}
+    {{ end }}
+  {{ end }}
+  {{ if isset $params "manual_audio" }}
+    {{ if not (reflect.IsMap $params.manual_audio) }}
+      {{ errorf "Spelling word %s: manual_audio must be a map" $filename }}
+    {{ else }}
+      {{ range $key, $value := $params.manual_audio }}
+        {{ if ne (printf "%T" $value) "string" }}
+          {{ errorf "Spelling word %s: manual_audio %q must be a nonempty path string" $filename $key }}
+        {{ else if not (strings.TrimSpace $value) }}
+          {{ errorf "Spelling word %s: manual_audio %q must be a nonempty path string" $filename $key }}
+        {{ end }}
+      {{ end }}
+    {{ end }}
+  {{ end }}
+  {{ range slice "definitions" "sentences" "parts_of_speech" "origins" }}
+    {{ $field := . }}
+    {{ $entries := slice }}
+    {{ $clueIDs := dict }}
+    {{ $clues := index $params $field }}
+    {{ if not (isset $params $field) }}
+      {{ if ne $field "origins" }}
+        {{ errorf "Spelling word %s: %s must be a nonempty list" $filename $field }}
+      {{ end }}
+    {{ else if not (reflect.IsSlice $clues) }}
+      {{ errorf "Spelling word %s: %s must be a list" $filename $field }}
+    {{ else }}
+      {{ if and (ne $field "origins") (eq (len $clues) 0) }}
+        {{ errorf "Spelling word %s: %s must be a nonempty list" $filename $field }}
+      {{ end }}
+      {{ range $clues }}
+        {{ if not (reflect.IsMap .) }}
+          {{ errorf "Spelling word %s: %s entries must contain id and text" $filename $field }}
+          {{ continue }}
+        {{ end }}
+        {{ if or (ne (printf "%T" .id) "string") (ne (printf "%T" .text) "string") }}
+          {{ errorf "Spelling word %s: %s clue id and text must be nonempty strings" $filename $field }}
+          {{ continue }}
+        {{ end }}
+        {{ if or (eq (len (findRE `^[a-z][a-z0-9-]*$` .id)) 0) (not (strings.TrimSpace .text)) }}
+          {{ errorf "Spelling word %s: invalid %s clue id or empty text" $filename $field }}
+          {{ continue }}
+        {{ end }}
+        {{ if isset $clueIDs .id }}
+          {{ errorf "Spelling word %s: duplicate %s clue id %q" $filename $field .id }}
+          {{ continue }}
+        {{ end }}
+        {{ $clueIDs = merge $clueIDs (dict .id true) }}
+        {{ $sentenceWords := replaceRE `[^\p{L}\p{N}'’-]+` " " (lower .text) }}
+        {{ if and (eq $field "sentences") (not (strings.Contains (printf " %s " $sentenceWords) (printf " %s " (lower $word)))) }}
+          {{ errorf "Spelling word %s: sentence %q must contain the word %q" $filename .id $word }}
+        {{ end }}
+        {{ $clipKey := printf "%s/%s" (replace $field "_" "-") .id }}
+        {{ $entries = $entries | append (dict "id" .id "text" .text "audio" (partial "spelling/audio.html" (dict "wordID" $id "key" $clipKey "text" .text))) }}
+      {{ end }}
+    {{ end }}
+    {{ $record = merge $record (dict $field $entries) }}
+  {{ end }}
+  {{ if and (isset $params "origin_languages") (isset $params "origins") }}
+    {{ errorf "Spelling word %s: do not combine origins and origin_languages" $filename }}
+  {{ end }}
+  {{ if isset $params "origin_languages" }}
+    {{ $origins := slice }}
+    {{ $used := dict }}
+    {{ if not (reflect.IsSlice $params.origin_languages) }}
+      {{ errorf "Spelling word %s: origin_languages must list known catalog IDs" $filename }}
+    {{ else }}
+      {{ range $params.origin_languages }}
+        {{ if ne (printf "%T" .) "string" }}
+          {{ errorf "Spelling word %s: origin language ID must be a string" $filename }}
+        {{ else if not (isset $originLanguages .) }}
+          {{ errorf "Spelling word %s: unknown origin language %q" $filename . }}
+        {{ else if isset $used . }}
+          {{ errorf "Spelling word %s: duplicate origin language %q" $filename . }}
+        {{ else }}
+          {{ $used = merge $used (dict . true) }}
+          {{ $text := index $originLanguages . }}
+          {{ $origins = $origins | append (dict "id" . "text" $text "audio" (partial "spelling/audio.html" (dict "wordID" "shared" "key" (printf "origins/%s" .) "text" $text))) }}
+        {{ end }}
+      {{ end }}
+    {{ end }}
+    {{ $record = merge $record (dict "origins" $origins) }}
+  {{ end }}
+  {{ if isset $params "origin_explanation" }}
+    {{ if ne (printf "%T" $params.origin_explanation) "string" }}
+      {{ errorf "Spelling word %s: origin_explanation must be a nonempty string" $filename }}
+    {{ else if not (strings.TrimSpace $params.origin_explanation) }}
+      {{ errorf "Spelling word %s: origin_explanation must be a nonempty string" $filename }}
+    {{ else }}
+      {{ $record = merge $record (dict "origin_explanation" $params.origin_explanation) }}
+    {{ end }}
+  {{ end }}
+  {{ $sources := slice }}
+  {{ if isset $params "origin_sources" }}
+    {{ if not (reflect.IsSlice $params.origin_sources) }}
+      {{ errorf "Spelling word %s: origin_sources must list HTTPS URLs" $filename }}
+    {{ else }}
+      {{ range $params.origin_sources }}
+        {{ if ne (printf "%T" .) "string" }}
+          {{ errorf "Spelling word %s: origin_sources must list HTTPS URLs" $filename }}
+        {{ else if eq (len (findRE `^https://[^/\s?#]+(?:[^\s]*)$` .)) 0 }}
+          {{ errorf "Spelling word %s: origin_sources must list HTTPS URLs" $filename }}
+        {{ else }}
+          {{ $sources = $sources | append . }}
+        {{ end }}
+      {{ end }}
+    {{ end }}
+    {{ $record = merge $record (dict "origin_sources" $sources) }}
+  {{ end }}
+  {{ if and (or (isset $params "origin_explanation") (and (isset $params "origin_languages") $params.origin_languages)) (not $sources) }}
+    {{ errorf "Spelling word %s: sourced origin information needs origin_sources" $filename }}
+  {{ end }}
+  {{ $words = $words | append $record }}
+{{ end }}
+{{ return (sort $words "id") }}

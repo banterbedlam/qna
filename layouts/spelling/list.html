@@ -1,0 +1,25 @@
+{{ define "main" }}
+  <div class="spelling">
+    <section class="intro" aria-labelledby="page-title">
+      <div class="intro__inner">
+        <p class="eyebrow">Verbal practice</p>
+        <h1 id="page-title">{{ .Title }}</h1>
+        <div class="intro__copy">{{ .Content }}</div>
+      </div>
+    </section>
+    <section class="group-list" aria-label="Spelling bee parts">
+      {{ range .Sections.ByWeight }}
+        <article class="group-card">
+          <div>
+            <p class="eyebrow">Spelling Bee</p>
+            <h2><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
+            <p>{{ .Description }}</p>
+          </div>
+          <div class="group-card__footer">
+            <a class="group-card__link" href="{{ .RelPermalink }}">Open part</a>
+          </div>
+        </article>
+      {{ end }}
+    </section>
+  </div>
+{{ end }}

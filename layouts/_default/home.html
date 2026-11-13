@@ -1,0 +1,18 @@
+{{ define "main" }}
+  {{ $exercisesSection := site.GetPage "section" "exercises" }}
+  {{ $sortedGroups := sort (sort $exercisesSection.Sections "File.Path") "Weight" }}
+  {{ $questionCount := len (where site.RegularPages "Section" "exercises") }}
+  <section class="intro" aria-labelledby="page-title">
+    <div class="intro__inner">
+      <p class="eyebrow">Practice Set</p>
+      <h1 id="page-title">Choose a math practice group.</h1>
+      <p class="intro__copy">Friendly word problems grouped by the kind of thinking they practice.</p>
+      <div class="count-pill" aria-label="{{ len $sortedGroups }} exercise groups and {{ $questionCount }} questions">{{ len $sortedGroups }} {{ cond (eq (len $sortedGroups) 1) "group" "groups" }} · {{ $questionCount }} {{ cond (eq $questionCount 1) "question" "questions" }}</div>
+    </div>
+  </section>
+  <section class="group-list" aria-label="Exercise groups">
+    {{ range $sortedGroups }}
+      {{ partial "exercise-group-card.html" . }}
+    {{ end }}
+  </section>
+{{ end }}

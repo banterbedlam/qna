@@ -1,0 +1,56 @@
+{{ $page := .page }}
+{{ $number := .number }}
+{{ $answer := $page.Params.answer }}
+{{ $simple := "" }}
+{{ $detailed := "" }}
+{{ if reflect.IsMap $answer }}
+  {{ with index $answer "simple" }}{{ $simple = strings.TrimSpace (printf "%v" .) }}{{ end }}
+  {{ with index $answer "detailed" }}{{ $detailed = strings.TrimSpace (printf "%v" .) }}{{ end }}
+  {{ if and (not $simple) (not $detailed) }}
+    {{ with index $answer "text" }}{{ $simple = strings.TrimSpace (printf "%v" .) }}{{ end }}
+  {{ end }}
+  {{ if and (not $simple) (not $detailed) }}
+    {{ $fallback := "" }}
+    {{ $fallbackCount := 0 }}
+    {{ range $key, $value := $answer }}
+      {{ if not (reflect.IsMap $value) }}
+        {{ $candidate := strings.TrimSpace (printf "%v" $value) }}
+        {{ if $candidate }}
+          {{ $fallback = $candidate }}
+          {{ $fallbackCount = add $fallbackCount 1 }}
+        {{ end }}
+      {{ end }}
+    {{ end }}
+    {{ if eq $fallbackCount 1 }}{{ $simple = $fallback }}{{ end }}
+  {{ end }}
+{{ else }}
+  {{ with $answer }}{{ $simple = strings.TrimSpace (printf "%v" .) }}{{ end }}
+{{ end }}
+{{ $hasSimple := ne $simple "" }}
+{{ $hasDetailed := ne $detailed "" }}
+{{ $hasBoth := and $hasSimple $hasDetailed }}
+<section class="answer-section" data-teacher-only hidden aria-label="Teacher answer for question {{ $number }}">
+  <div class="answer-section__label">Teacher answer</div>
+  {{ if $hasBoth }}
+    {{ $group := printf "answer-tabs-%d" $number }}
+    <div class="answer-tabs" data-answer-tabs>
+      <div class="answer-tabs__tablist" role="tablist" aria-label="Answer versions">
+        <button class="answer-tab is-active" type="button" role="tab" id="{{ $group }}-simple-tab" aria-controls="{{ $group }}-simple-panel" aria-selected="true" tabindex="0">Simple</button>
+        <button class="answer-tab" type="button" role="tab" id="{{ $group }}-detailed-tab" aria-controls="{{ $group }}-detailed-panel" aria-selected="false" tabindex="-1">Detailed</button>
+      </div>
+      <div class="answer-panel teacher-content" role="tabpanel" id="{{ $group }}-simple-panel" aria-labelledby="{{ $group }}-simple-tab">
+        {{ $page.RenderString (dict "display" "block") $simple }}
+      </div>
+      <div class="answer-panel teacher-content" role="tabpanel" id="{{ $group }}-detailed-panel" aria-labelledby="{{ $group }}-detailed-tab" hidden>
+        {{ $page.RenderString (dict "display" "block") $detailed }}
+      </div>
+    </div>
+  {{ else if or $hasSimple $hasDetailed }}
+    {{ $single := cond $hasSimple $simple $detailed }}
+    <div class="teacher-content">
+      {{ $page.RenderString (dict "display" "block") $single }}
+    </div>
+  {{ else }}
+    <p class="answer-missing">Answer not provided.</p>
+  {{ end }}
+</section>

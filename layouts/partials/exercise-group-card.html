@@ -1,0 +1,13 @@
+{{ $questions := sort (sort .RegularPages "File.Path") "Weight" }}
+{{ $groupID := .File.Dir | anchorize }}
+<article class="group-card" aria-labelledby="group-{{ $groupID }}-title">
+  <div>
+    <p class="eyebrow">{{ with .Params.groupStatus }}{{ humanize . }}{{ else }}Ready{{ end }}</p>
+    <h2 id="group-{{ $groupID }}-title">{{ .Title }}</h2>
+    <p>{{ with .Description }}{{ . }}{{ else }}{{ with .Params.summary }}{{ . }}{{ else }}{{ .Plain }}{{ end }}{{ end }}</p>
+  </div>
+  <div class="group-card__footer">
+    <span class="count-pill">{{ len $questions }} {{ cond (eq (len $questions) 1) "question" "questions" }}</span>
+    <a class="group-card__link" href="{{ .RelPermalink }}">Open group</a>
+  </div>
+</article>
