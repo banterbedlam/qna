@@ -55,12 +55,10 @@ class SiteReleaseTests(unittest.TestCase):
                         if not address or address.startswith("#") or parsed.scheme or parsed.netloc:
                             continue
                         with self.subTest(prefix=prefix, page=str(page.relative_to(destination)), address=address):
-                            legacy_login_link = page.relative_to(destination).as_posix() == "login/index.html" and field == "href" and address == "/exercises/"
-                            if not legacy_login_link:
-                                self.assertTrue(parsed.path.startswith(prefix), address)
+                            self.assertTrue(parsed.path.startswith(prefix), address)
                             if prefix != "/":
                                 self.assertNotIn("/practice/practice/", parsed.path)
-                            target = destination / unquote(parsed.path.removeprefix("/" if legacy_login_link else prefix))
+                            target = destination / unquote(parsed.path.removeprefix(prefix))
                             if target.is_dir():
                                 target /= "index.html"
                             self.assertTrue(target.is_file(), address)
@@ -88,17 +86,43 @@ class SiteReleaseTests(unittest.TestCase):
             self.assertIn("not graded", part)
             self.assertFalse(any(tag in ("input", "form", "textarea") for tag, attributes in Tags(part).tags))
 
+    def test_math_topic_navigation_and_counts(self):
+        topics = {"lcm-and-gcf": (1, 20), "square-roots": (1, 20), "multiplier": (14, 350)}
+        for prefix, destination in self.builds.items():
+            home = (destination / "index.html").read_text()
+            math = (destination / "math/index.html").read_text()
+            self.assertIn('href="' + prefix + 'math/">See all</a>', home)
+            self.assertIn('href="' + prefix + 'spelling/">Open Spelling</a>', home)
+            self.assertEqual(home.count('class="group-card"'), 3)
+            self.assertEqual(math.count('class="group-card"'), 3)
+            self.assertIn("3 topics · 390 questions", math)
+            self.assertFalse((destination / "exercises").exists())
+            for slug, (sets, questions) in topics.items():
+                route = prefix + "math/" + slug + "/"
+                self.assertIn('href="' + route + '"', home)
+                self.assertIn('href="' + route + '"', math)
+                topic = (destination / "math" / slug / "index.html").read_text()
+                self.assertEqual(topic.count('class="group-card"'), sets)
+                self.assertIn(f"{sets} {'set' if sets == 1 else 'sets'} · {questions} questions", topic)
+                links = [attrs["href"] for tag, attrs in Tags(topic).tags
+                         if attrs.get("class") == "group-card__link"]
+                for link in links:
+                    group = (destination / link.removeprefix(prefix) / "index.html").read_text()
+                    self.assertIn('href="' + route + '">Back to ', group)
+                    count = 25 if slug == "multiplier" else 20
+                    self.assertEqual(group.count("data-answer-tabs"), count)
+
     def test_math_login_and_scoped_assets_remain_present(self):
         for destination in self.builds.values():
-            question = destination / "exercises/lcm-and-gcf-01/001/index.html"
+            question = destination / "math/lcm-and-gcf/lcm-and-gcf-01/001/index.html"
             self.assertTrue(question.is_file())
             source = question.read_text()
             self.assertIn("data-teacher-only", source)
             self.assertIn("data-answer-tabs", source)
             self.assertIn("katex@0.16.22", source)
             self.assertNotIn("spelling.min.", source)
-            self.assertFalse((destination / "exercises/not-ready-sample").exists())
-            self.assertFalse((destination / "exercises/lcm-and-gcf-01/not-ready-question").exists())
+            self.assertFalse((destination / "math/lcm-and-gcf/not-ready-sample").exists())
+            self.assertFalse((destination / "math/lcm-and-gcf/lcm-and-gcf-01/not-ready-question").exists())
             login = (destination / "login/index.html").read_text()
             self.assertIn("data-login-form", login)
             self.assertNotIn("spelling.min.", login)
@@ -109,7 +133,7 @@ class SiteReleaseTests(unittest.TestCase):
         if getattr(type(self), "browser_unavailable_reason", None):
             self.skipTest(type(self).browser_unavailable_reason)
         destination = self.builds[prefix]
-        route = {"login": "login/index.html", "math": "exercises/lcm-and-gcf-01/001/index.html"}.get(mode, "spelling/part-01/index.html")
+        route = {"login": "login/index.html", "math": "math/lcm-and-gcf/lcm-and-gcf-01/001/index.html"}.get(mode, "spelling/part-01/index.html")
         page = (destination / route).read_text()
         dataset = copy.deepcopy(json.loads((destination / "spelling/part-01/words.json").read_text()))
         for index, word in enumerate(dataset["words"]):

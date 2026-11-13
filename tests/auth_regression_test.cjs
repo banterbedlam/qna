@@ -67,7 +67,7 @@ test('valid login retains existing credentials, key, and root/subpath redirects'
     current.nodes.form.submit({preventDefault() { prevented = true; }});
     assert.equal(prevented, true);
     assert.equal(current.storage.get(authKey), 'true');
-    assert.equal(current.location.assigned, base + 'exercises/');
+    assert.equal(current.location.assigned, base + 'math/');
     assert.equal(current.nodes.password.value, '');
     const restored = page({storage: current.storage});
     assert.equal(restored.nodes.teacher.hidden, false);

@@ -1,0 +1,12 @@
+{{ $id := .File.Dir | anchorize }}
+<article class="group-card" aria-labelledby="topic-{{ $id }}-title">
+  <div>
+    <p class="eyebrow">Math topic</p>
+    <h2 id="topic-{{ $id }}-title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
+    <p>{{ .Params.summary }}</p>
+  </div>
+  <div class="group-card__footer">
+    <span class="count-pill">{{ len .Sections }} {{ cond (eq (len .Sections) 1) "set" "sets" }} · {{ len .RegularPagesRecursive }} questions</span>
+    <a class="group-card__link" href="{{ .RelPermalink }}">Open topic</a>
+  </div>
+</article>

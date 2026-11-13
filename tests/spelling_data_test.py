@@ -22,7 +22,7 @@ class SpellingDataTests(unittest.TestCase):
             shutil.copytree(REPOSITORY / directory, self.root / directory)
         shutil.copyfile(REPOSITORY / "hugo.toml", self.root / "hugo.toml")
         self.write_page("_index.md", {"title": "Math Practice"})
-        self.write_page("exercises/_index.md", {"title": "Exercises"})
+        self.write_page("math/_index.md", {"title": "Math"})
         self.write_page("login.md", {"title": "Teacher Login", "layout": "login"})
         self.write_page("spelling/_index.md", {"title": "Spelling", "type": "spelling"})
         self.part = {

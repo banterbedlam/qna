@@ -1,6 +1,6 @@
 baseURL = 'https://example.org/'
 locale = 'en-us'
-title = 'Math Practice'
+title = 'Practices'
 disableKinds = ['taxonomy', 'term']
 
 [outputFormats.SpellingWords]

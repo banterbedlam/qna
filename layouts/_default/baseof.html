@@ -23,7 +23,7 @@
           <span>{{ site.Title }}</span>
         </a>
         <nav class="site-nav" aria-label="Main navigation">
-          <a href="{{ (site.GetPage "/exercises").RelPermalink }}"{{ if eq .Section "exercises" }} aria-current="page"{{ end }}>Math</a>
+          <a href="{{ (site.GetPage "/math").RelPermalink }}"{{ if eq .Section "math" }} aria-current="page"{{ end }}>Math</a>
           <a href="{{ (site.GetPage "/spelling").RelPermalink }}"{{ if eq .Section "spelling" }} aria-current="page"{{ end }}>Spelling</a>
         </nav>
         <button class="logout-button" type="button" data-logout hidden>Logout</button>

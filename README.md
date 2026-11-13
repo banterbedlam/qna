@@ -48,7 +48,7 @@ The user has generated the original **996 Cori recordings**, making all 249 word
 
 See [Spelling word banks](docs/spelling-content.md) for the content format, editorial decisions, audio metadata contract, and validation commands.
 
-Offline Piper tooling is available under `scripts/voice/`, defaulting to British female `en_GB-cori-high`. For a fresh installation, run `./scripts/voice/setup.sh`, generate and review a sample, then generate the bank and validate it with `scripts/voice/.venv/bin/python scripts/voice/generate.py --check --all` before building. The current workspace already has the dependencies, model, and original recordings. See [voice setup, commands, and review](scripts/voice/README.md). Reviewed MP3s and the generated manifest are intentionally included in Git; models and environments are ignored. Hugo deployment requires no Python or Piper.
+Offline Piper tooling is available under `scripts/voice/`, defaulting to British female `en_GB-cori-high`. For a fresh installation, run `./scripts/voice/setup.sh`, generate and review a sample, then generate the bank and validate it with `scripts/voice/.venv/bin/python scripts/voice/generate.py --check --all` before building. The current workspace already has the dependencies, model, and original recordings. See [voice setup, commands, and review](scripts/voice/README.md). Generated MP3s are ignored by Git; `static/audio/spelling/.gitkeep` preserves the directory. The generated manifest remains eligible for Git; models and environments are ignored. Generate audio locally before deployment. Hugo deployment requires no Python or Piper.
 
 Implementation progress is tracked in `.plans/spellingbee/README.md`.
 
@@ -79,12 +79,12 @@ Successful login stores only `math-practice.teacher-auth = true` in `localStorag
 Exercises are stored as Hugo branch bundles:
 
 ```text
-content/exercises/lcm-and-gcf-01/_index.md
-content/exercises/lcm-and-gcf-01/001.md
-content/exercises/lcm-and-gcf-01/002.md
+content/math/lcm-and-gcf/lcm-and-gcf-01/_index.md
+content/math/lcm-and-gcf/lcm-and-gcf-01/001.md
+content/math/lcm-and-gcf/lcm-and-gcf-01/002.md
 ```
 
-The group `_index.md` provides the group title and short description shown on the home page and `/exercises/`.
+The home page lists Math topics and links to Spelling. `/math/` lists topics, each topic lists its practice sets, and each set lists its questions. The group `_index.md` provides the set title and description on its topic page. See [Content folder structure](docs/content-structure.md) for the hierarchy and instructions for adding topics and sets.
 
 To keep a group and all of its Q&As out of generated output, add current Hugo build options to that group `_index.md`:
 
@@ -98,7 +98,7 @@ cascade:
     list: never
 ```
 
-See `content/exercises/not-ready-sample/_index.md` for an example.
+See `content/math/lcm-and-gcf/not-ready-sample/_index.md` for an example.
 
 To keep just one Q&A out of generated output while leaving its group visible, add build options to that question file:
 
@@ -108,13 +108,13 @@ build:
   list: never
 ```
 
-See `content/exercises/lcm-and-gcf-01/not-ready-question.md` for an example.
+See `content/math/lcm-and-gcf/lcm-and-gcf-01/not-ready-question.md` for an example.
 
 ## Add an Exercise
 
 See [Creating math questions and answers](docs/math-question-authoring.md) for the complete content format, verification rules, and a reusable prompt to give another chat along with an example question.
 
-Create a new Markdown file inside a group folder, such as `content/exercises/lcm-and-gcf-01/021.md`:
+Create a new Markdown file inside a group folder, such as `content/math/lcm-and-gcf/lcm-and-gcf-01/021.md`:
 
 ```markdown
 ---

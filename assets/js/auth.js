@@ -41,10 +41,10 @@
     });
   }
 
-  function exercisesUrl() {
+  function mathUrl() {
     var brand = document.querySelector(".brand");
     var base = brand ? brand.getAttribute("href") : "/";
-    return base.replace(/\/?$/, "/") + "exercises/";
+    return base.replace(/\/?$/, "/") + "math/";
   }
 
   document.addEventListener("DOMContentLoaded", function () {
@@ -101,7 +101,7 @@
         if (username === USERNAME && password === PASSWORD) {
           setLoggedIn();
           passwordInput.value = "";
-          window.location.assign(exercisesUrl());
+          window.location.assign(mathUrl());
           return;
         }
 

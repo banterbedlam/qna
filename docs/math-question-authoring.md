@@ -6,7 +6,7 @@ This guide is for an author or another AI chat creating content for this Hugo ma
 
 Exercises can be direct calculations, expressions to simplify, equations to solve, comparisons, sequences, multi-part questions, or word problems (soal cerita). Match the supplied example's style unless asked to change it. Do not automatically turn numerical worksheets into stories.
 
-For example, `examples/sqrt_examples.jpeg` contains direct calculations using square roots and powers. Similar exercises should present expressions with brief instructions such as "Calculate." A new topic normally gets a new group, such as `square-roots-and-powers-01`.
+For example, `examples/sqrt_examples.jpeg` contains direct calculations using square roots and powers. Similar exercises should present expressions with brief instructions such as "Calculate." A new practice set gets a new group under its topic, such as `content/math/square-roots/square-roots-and-powers-01/`.
 
 ## Start From an Example
 
@@ -14,16 +14,22 @@ Specify whether you want the example transcribed and solved, new questions inspi
 
 If an image or example is unclear, ask about the unclear part before solving it. Do not guess missing numbers, units, diagrams, or conditions. Point out contradictions in a supplied answer and provide the corrected reasoning.
 
-State the audience, language, exercise style, number of questions, desired difficulty sequence, destination group, starting filename, and starting weight. New groups start at `001.md` with weight `1`. For existing groups, check the files and continue from the next unused number.
+State the audience, language, exercise style, number of questions, desired difficulty sequence, destination topic and group, starting filename, and starting weight. New groups start at `001.md` with weight `1`. For existing groups, check the files and continue from the next unused number.
 
-## Files and Groups
+## Files, Topics, and Groups
+
+Math uses the hierarchy **Math → topic → practice set → question**. The home page lists topics and links to `/math/` through “See all”. `/math/` lists topics; each topic page lists its practice sets. Spelling remains a separate section at `/spelling/`.
+
+Read [Content folder structure](content-structure.md) before choosing a destination. Current topics are `lcm-and-gcf` (LCM and GCF), `square-roots` (Square Roots), and `multiplier` (Multiplier). Reuse the correct topic directory for additional sets. Create an `_index.md` for a genuinely new topic and place its practice sets underneath it. Never put a practice set directly under `content/math/` or recreate `content/exercises/`.
+
+The question's `topic` frontmatter remains private classification; it does not create topic pages. The directory hierarchy determines navigation and URLs. Topic and practice-set `_index.md` files have quoted titles and integer weights; weights order siblings, so each new set should use the next available weight within its topic. Each set's questions start at filename `001.md` and weight `1`.
 
 Each question and its answers belong in one Markdown file:
 
 ```text
-content/exercises/square-roots-and-powers-01/_index.md
-content/exercises/square-roots-and-powers-01/001.md
-content/exercises/square-roots-and-powers-01/002.md
+content/math/square-roots/square-roots-and-powers-01/_index.md
+content/math/square-roots/square-roots-and-powers-01/001.md
+content/math/square-roots/square-roots-and-powers-01/002.md
 ```
 
 The group `_index.md` describes the collection. Each numbered file holds one question. Filenames use three digits; `weight` controls ordering. Use distinct, increasing weights and preserve existing files.
@@ -164,10 +170,11 @@ Exercise style: [match the example / direct calculations / equations / word prob
 Mathematical skills: [fill in, or infer from the example]
 Number of NEW questions: [fill in]
 Difficulty sequence: [for example: 5 easy, 5 medium, 2 hard, 2 hardest]
-Destination: content/exercises/[group-name]/
+Destination: content/math/[topic-slug]/[group-name]/
 Starting filename: [001.md for a new group, or the next unused filename]
 Starting weight: [1 for a new group, or the next unused weight]
-Group: [existing group / create a new group with _index.md]
+Topic directory: [existing topic slug / create a topic with _index.md]
+Group: [existing group / create a new group with _index.md under the topic]
 Additional constraints: [fill in]
 
 If the source is unclear, ask about the unclear part. For new questions,

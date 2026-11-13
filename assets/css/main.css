@@ -204,7 +204,6 @@ h2 {
   display: inline-flex;
   margin-top: 1.35rem;
   border: 1px solid var(--line);
-  border-radius: 999px;
   background: white;
   padding: 0.45rem 0.8rem;
   color: var(--muted);
@@ -231,6 +230,16 @@ h2 {
 .group-list {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
   align-items: stretch;
+}
+
+.practice-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  width: min(100% - 2rem, 980px);
+  margin: 2rem auto 0;
 }
 
 .exercise-list--single {

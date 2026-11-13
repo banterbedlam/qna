@@ -56,7 +56,7 @@ This run confirmed all 37 published files in each root/subpath build are byte-id
 
 ### Existing limitation left unchanged
 
-The login page has two existing “Back to exercises” links that resolve to `/exercises/` rather than `/practice/exercises/` under a subpath. They were already present before spelling integration. The successful-login JavaScript redirect uses the brand's base URL and is covered separately. This phase deliberately preserves the requested unchanged login behavior rather than silently fixing unrelated navigation. For initial hosting, a root deployment avoids these links' subpath limitation; fix them separately if subpath deployment is required.
+The login page’s “Back to Math” links use `/math/` with the configured base URL prefix (for example `/practice/math/`). Release tests check these links at both the root and a subpath. Math topic and practice-set routes follow the [content folder structure](content-structure.md).
 
 ## Manual acceptance checklist
 
@@ -70,7 +70,7 @@ Run these checks against an actual HTTP-served build with reviewed recordings, n
 - [ ] Replay word/clue recordings, replace/stop playback, advance while playing, test a broken clip URL, and retry. On iOS/iPadOS Safari and Android Chrome, confirm playback starts from a real tap and never overlaps. A mocked `play()` promise is not sufficient evidence.
 - [ ] Leave a question open while listening, thinking, switching tabs, and putting the device to sleep. Next/Finish should record each question once. Check the ordered ten result words, individual times including the last, and total at the bottom; displayed times must add up. Start New Quiz returns to the preview; refresh/history restoration must not resume an abandoned timer.
 - [ ] Use keyboard Tab/Shift+Tab, Enter/Space, and math answer-tab arrow/Home/End keys. Inspect visible focus, announcements, question/result focus movement, 320px layout, and 200% enlarged text. Test VoiceOver or another screen reader; a live ticking timer must not drown out instructions.
-- [ ] Check the existing home, exercise group/question, login, hidden exercises, simple/detailed answers, and actual KaTeX rendering over HTTP. Test invalid/valid login, password toggle, persisted teacher visibility, logout, and redirect. For subpath hosting, resolve or explicitly accept the known existing login-link limitation.
+- [ ] Check the existing home, exercise group/question, login, hidden exercises, simple/detailed answers, and actual KaTeX rendering over HTTP. Test invalid/valid login, password toggle, persisted teacher visibility, logout, and redirect. For subpath hosting, verify both Back to Math links and the successful-login redirect use the hosting prefix.
 - [ ] Confirm there is no answer input, microphone permission, speech recognition, correctness score, pass/fail, ranking, or speed grade. The purpose is confident spelling aloud; elapsed time supports self-reflection, not a competition or accuracy assessment.
 
 Timing includes listening, replays, and background time, with no pause or countdown. Sessions are in memory only. Hidden-period system-clock changes can affect device-suspension reconciliation; do not present the timer as a precision benchmark. All static data remains browser-inspectable: teacher text visibility is presentation, not secure examination access control.
